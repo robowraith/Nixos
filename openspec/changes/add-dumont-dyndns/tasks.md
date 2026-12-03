@@ -40,17 +40,20 @@ name, the DynDNS host name, the WAN address or the VPN port.
   Result 2026-12-03: toplevel builds, `nix flake check` passes, `systemd-analyze security --offline` 1.1 OK.
   Script also ran under the seccomp filter and `RestrictAddressFamilies` in a transient user unit. Note: on a
   deploy without reboot `OnBootSec` has already elapsed, so the timer starts the first run right at activation.
-- [ ] 2.4 Add `ipv4.nsupdate.info`, `ip.anysrc.net` and `api.hetzner.cloud` to
+- [x] 2.4 Add `ipv4.nsupdate.info`, `ip.anysrc.net` and `api.hetzner.cloud` to
   `system/hosts/dumont/modules/pihole-allowlist.txt`, so a blocklist can never stop dumont's own updater. Verify
   that the entries are in the built Pi-hole configuration and, after task 4.1, that all three resolve at dumont.
-  Partly done 2026-12-03: entries are in the built allowlist store file. Open: resolve check at dumont after 4.1.
+  Result 2026-12-03: entries are in the built allowlist store file; all three resolve at dumont (`getent ahostsv4`).
 
 ## 3. Documentation
 
-- [ ] 3.1 Write `docs/runbooks/dumont-dyndns.md`: check status (`systemctl status`, `journalctl -u`, timer list),
+- [x] 3.1 Write `docs/runbooks/dumont-dyndns.md`: check status (`systemctl status`, `journalctl -u`, timer list),
   run by hand, compare published and real address, rotate the token, meaning of each failure message. Verify that
   every command in it runs as written against dumont after task 4.2.
-  Drafted 2026-12-03; commands not yet run against dumont (after 4.2).
+  Drafted 2026-12-03. Run as written against `f79a545` on 2026-12-03: timer list, status, journal, address
+  comparison and `check-ip` work. The journal commands lost `sudo` and gained `--no-pager` (yori may read the
+  journal; the pager breaks over ssh). The user ran `sudo systemctl start dyndns.service` the same evening:
+  off-schedule run in the journal, `unchanged`.
 - [x] 3.2 Add the DynDNS role to dumont's entry in `docs/hosts.md`. Verify that
   `git grep` for the DynDNS host name finds nothing in the repo.
   Result 2026-12-03: role added, no match for the host name. The zone name alone was public before this change;
@@ -65,12 +68,20 @@ name, the DynDNS host name, the WAN address or the VPN port.
   Found 2026-12-03: `dyndns_record` held the full name, so the record was created one zone too deep and every run
   reported `unchanged`. Script now refuses a record name that ends in the zone. Open: fix the sops value, delete
   the stray record in the Console, deploy again.
-- [ ] 4.2 **(user)** Start the service once by hand on dumont. Verify that the journal shows a created record, that
+  Done 2026-12-03: sops value corrected, stray record deleted, `f79a545` deployed.
+- [x] 4.2 **(user)** Start the service once by hand on dumont. Verify that the journal shows a created record, that
   a query to an authoritative name server returns the current public address with TTL 60, and that the journal
   contains no token.
-- [ ] 4.3 Start the service a second time. Verify that the journal reports "unchanged" and no API call.
-- [ ] 4.4 Verify the timer: `systemctl list-timers` on dumont shows the next run within 5 minutes, and a later look
+  Result 2026-12-03: not started by hand; the timer run at activation of `f79a545` logged `created … HTTP 201`.
+  An authoritative name server answers with the current public address, TTL 60. The wrongly placed name no
+  longer resolves. No token-like string or auth header in the day's journal.
+- [x] 4.3 Start the service a second time. Verify that the journal reports "unchanged" and no API call.
+  Result 2026-12-03: the next timer run logged only `unchanged: … is published`; that path ends before any API
+  call.
+- [x] 4.4 Verify the timer: `systemctl list-timers` on dumont shows the next run within 5 minutes, and a later look
   at the journal shows runs 5 minutes apart.
+  Result 2026-12-03: next run always within 5 minutes; runs at 23:30 and 23:35, about 5 minutes apart before
+  that as well (plus the configured jitter).
 - [ ] 4.5 **(user)** Change the endpoint host in each VPN client to the DynDNS name, keeping the port. Verify from
   mobile data that the tunnel connects and a LAN host answers.
 - [ ] 4.6 **(user)** Failure path, without touching the real record: run the deployed script once in a transient

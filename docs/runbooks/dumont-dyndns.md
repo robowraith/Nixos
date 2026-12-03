@@ -12,7 +12,7 @@ The updater is not part of the deploy health checks and has no alerting: a broke
 ```
 ssh yori@192.168.1.2 systemctl list-timers dyndns.timer      # NEXT is at most 5 min away
 ssh yori@192.168.1.2 systemctl status dyndns.service         # "inactive (dead)" + status=0/SUCCESS is the normal state
-ssh -t yori@192.168.1.2 sudo journalctl -u dyndns.service -n 20
+ssh yori@192.168.1.2 journalctl -u dyndns.service -n 20 --no-pager   # yori may read the journal, no sudo
 ```
 A healthy journal shows one `unchanged: … is published` line per run, and `created:` or `updated:` when the address
 changed. The journal contains the WAN address, so do not paste it into the repo.
@@ -20,7 +20,7 @@ changed. The journal contains the WAN address, so do not paste it into the repo.
 ## Run by hand
 ```
 ssh -t yori@192.168.1.2 sudo systemctl start dyndns.service
-ssh -t yori@192.168.1.2 sudo journalctl -u dyndns.service -n 5
+ssh yori@192.168.1.2 journalctl -u dyndns.service -n 5 --no-pager
 ```
 `start` returns non-zero when the run failed. The timer keeps its schedule either way.
 
