@@ -7,38 +7,54 @@ name, the DynDNS host name, the WAN address or the VPN port.
 
 ## 1. Token and secrets
 
-- [ ] 1.1 **(user)** Create an API token with read+write permission in the Hetzner Console project that holds only
+- [x] 1.1 **(user)** Create an API token with read+write permission in the Hetzner Console project that holds only
   the DNS zones. Verify with `GET https://api.hetzner.cloud/v1/zones/<zone>` using the token: status 200 and
   `"mode": "primary"` in the answer. Also `GET …/zones/<zone>/rrsets/<record>/A` while the record does not exist
   and report the HTTP status and the error `code` (no body, no token), so D4's "missing" answer is confirmed.
-- [ ] 1.2 **(user)** Add `dyndns_token`, `dyndns_zone` (zone name, no trailing dot) and `dyndns_record` (the label
+  Result 2026-12-03: zone GET 200 with `"mode": "primary"`; RRSet GET on the missing record 404 with code
+  `not_found`.
+- [x] 1.2 **(user)** Add `dyndns_token`, `dyndns_zone` (zone name, no trailing dot) and `dyndns_record` (the label
   below the zone, lower case) with `sops secrets/dumont.yaml`. Verify with
   `grep -E '^dyndns_(token|zone|record):' secrets/dumont.yaml` (key names are clear text, values stay encrypted;
   never decrypt the file in a logged session) and that `git diff --stat` shows only that file changed.
+  Result 2026-12-03: all three keys present and encrypted, only `secrets/dumont.yaml` changed.
 
 ## 2. Updater module
 
-- [ ] 2.1 Add `system/hosts/dumont/modules/dyndns.nix` with the script (D3, D4, D5): echo lookup with fallback,
+- [x] 2.1 Add `system/hosts/dumont/modules/dyndns.nix` with the script (D3, D4, D5): echo lookup with fallback,
   plausibility filter, authoritative comparison with rcode check, API read then create or `set_records`. `git add`
   the new file first (flakes ignore untracked files). Verify that the package builds, which includes shellcheck.
-- [ ] 2.2 Exercise the script's pure parts before wiring it up: run the plausibility filter against `192.168.1.1`,
+  Result 2026-12-03: script body lives beside the module as `dyndns.sh` (read with `builtins.readFile`, no Nix
+  escaping of `${…}`); package builds, shellcheck clean. Dry run with an invalid token: NXDOMAIN → API read → 401,
+  exit 1, no write.
+- [x] 2.2 Exercise the script's pure parts before wiring it up: run the plausibility filter against `192.168.1.1`,
   `100.64.0.1`, `127.0.0.1`, `169.254.1.1`, `256.1.1.1`, an HTML snippet and an empty string (all rejected) and
   against a public address (accepted). Verify by the exit status of each case and note the result in this task.
-- [ ] 2.3 Add the sops secrets, the service (D6: `DynamicUser`, `LoadCredential`, sandboxing, token via curl config
+  Result 2026-12-03, via `dumont-dyndns check-ip` of the built package: all seven listed cases exit 1, as do
+  `10.0.0.1`, `172.16.5.5`, `224.0.0.1`, `192.0.2.1`, `08.8.8.8`, an address with trailing space and a two-line
+  answer; `9.9.9.9` and `1.1.1.1` exit 0.
+- [x] 2.3 Add the sops secrets, the service (D6: `DynamicUser`, `LoadCredential`, sandboxing, token via curl config
   on stdin) and the timer (D7). Verify with `nix build .#nixosConfigurations.dumont.config.system.build.toplevel`
   and `nix flake check`, and that `systemd-analyze security` on the built unit file reports no exposure worse than
   "OK".
+  Result 2026-12-03: toplevel builds, `nix flake check` passes, `systemd-analyze security --offline` 1.1 OK.
+  Script also ran under the seccomp filter and `RestrictAddressFamilies` in a transient user unit. Note: on a
+  deploy without reboot `OnBootSec` has already elapsed, so the timer starts the first run right at activation.
 - [ ] 2.4 Add `ipv4.nsupdate.info`, `ip.anysrc.net` and `api.hetzner.cloud` to
   `system/hosts/dumont/modules/pihole-allowlist.txt`, so a blocklist can never stop dumont's own updater. Verify
   that the entries are in the built Pi-hole configuration and, after task 4.1, that all three resolve at dumont.
+  Partly done 2026-12-03: entries are in the built allowlist store file. Open: resolve check at dumont after 4.1.
 
 ## 3. Documentation
 
 - [ ] 3.1 Write `docs/runbooks/dumont-dyndns.md`: check status (`systemctl status`, `journalctl -u`, timer list),
   run by hand, compare published and real address, rotate the token, meaning of each failure message. Verify that
   every command in it runs as written against dumont after task 4.2.
+  Drafted 2026-12-03; commands not yet run against dumont (after 4.2).
 - [ ] 3.2 Add the DynDNS role to dumont's entry in `docs/hosts.md`. Verify that
   `git grep` for the real zone name and host name finds nothing in the repo.
+  Role added 2026-12-03. `git grep` finds no DynDNS host name; one match that predates this change was found and
+  reported to the user. Open: accept or change that.
 
 ## 4. Deploy and cutover
 

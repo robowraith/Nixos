@@ -11,3 +11,8 @@ opendistrocommunity.dev
 c-and-a.com
 # 42he's own Sentry instance
 sentry.42he.com
+# dumont's own DynDNS updater (dyndns.nix): the two address-echo services and
+# the DNS provider's API. Echo hosts are the kind of name blocklists pick up.
+ipv4.nsupdate.info
+ip.anysrc.net
+api.hetzner.cloud

@@ -10,7 +10,7 @@ This repo is public: no IPs, FQDNs, or domains in this file.
 |---|---|---|---|---|---|---|---|
 | **reason** | Desktop | home LAN | `joachim` | NixOS | desktop, home, mine | — | done |
 | **deepthought** | Laptop (work) | mobile | `jhoss` | NixOS | desktop, home, mine | — | done |
-| **dumont** | Server (Dell Wyse 3040) | home LAN | `yori` | NixOS | server | Pi-hole v6: LAN DHCP + primary DNS | done (new host) |
+| **dumont** | Server (Dell Wyse 3040) | home LAN | `yori` | NixOS | server | Pi-hole v6: LAN DHCP + primary DNS; DynDNS updater ([runbook](runbooks/dumont-dyndns.md)) | done (new host) |
 | **wintermute** | Server | home LAN | `dixie` | Ubuntu Server | — | Emby, Duplicati, Pi-hole v6 standby (k3s); Samba file server | pending (1st) |
 | **neuromancer** | VPS | Hetzner | `case` | Ubuntu Server | — | Mailcow, Nextcloud, Traefik (Docker) | pending (2nd) |
 | **stella** | Laptop | home LAN | `iris` | KDE neon | — | — | pending (3rd) |
