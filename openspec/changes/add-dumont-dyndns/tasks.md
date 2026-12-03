@@ -51,15 +51,20 @@ name, the DynDNS host name, the WAN address or the VPN port.
   run by hand, compare published and real address, rotate the token, meaning of each failure message. Verify that
   every command in it runs as written against dumont after task 4.2.
   Drafted 2026-12-03; commands not yet run against dumont (after 4.2).
-- [ ] 3.2 Add the DynDNS role to dumont's entry in `docs/hosts.md`. Verify that
-  `git grep` for the real zone name and host name finds nothing in the repo.
-  Role added 2026-12-03. `git grep` finds no DynDNS host name; one match that predates this change was found and
-  reported to the user. Open: accept or change that.
+- [x] 3.2 Add the DynDNS role to dumont's entry in `docs/hosts.md`. Verify that
+  `git grep` for the DynDNS host name finds nothing in the repo.
+  Result 2026-12-03: role added, no match for the host name. The zone name alone was public before this change;
+  the user decided on 2026-12-03 that only the label is secret (spec scenario "Repository search" reworded).
 
 ## 4. Deploy and cutover
 
-- [ ] 4.1 **(user)** Commit with prefix `add-dumont-dyndns:`, push, and run `nix run .#deploy-dumont`. Verify that
+- [x] 4.1 **(user)** Commit with prefix `add-dumont-dyndns:`, push, and run `nix run .#deploy-dumont`. Verify that
   all health checks pass and the generation becomes the boot default.
+  Result 2026-12-03: `3944ec9` deployed, live revision matches. The timer fired at activation and the journal shows
+  `created … HTTP 201`, so the system-only sandbox settings work.
+  Found 2026-12-03: `dyndns_record` held the full name, so the record was created one zone too deep and every run
+  reported `unchanged`. Script now refuses a record name that ends in the zone. Open: fix the sops value, delete
+  the stray record in the Console, deploy again.
 - [ ] 4.2 **(user)** Start the service once by hand on dumont. Verify that the journal shows a created record, that
   a query to an authoritative name server returns the current public address with TTL 60, and that the journal
   contains no token.

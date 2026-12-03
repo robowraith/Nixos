@@ -66,8 +66,8 @@ including documentation and this change, SHALL NOT contain the real public name 
 NOT appear in the journal or in any process's command line.
 
 #### Scenario: Repository search
-- **WHEN** the repository is searched for the real zone name or the DynDNS host name
-- **THEN** there is no match outside the encrypted secrets file
+- **WHEN** the repository is searched for the DynDNS host name (label and zone together)
+- **THEN** there is no match; the zone name alone is not secret
 
 #### Scenario: Journal after an update
 - **WHEN** a run has updated the record

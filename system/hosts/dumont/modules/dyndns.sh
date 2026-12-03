@@ -63,6 +63,9 @@ token=$(<"$creds/token")
 # These end up in URLs, JSON and a curl config; refuse anything unexpected
 [[ $zone =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] || die "zone name has unexpected characters"
 [[ $record =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] || die "record name has unexpected characters"
+# The record is the label below the zone. A full name would be created as
+# <name>.<zone>.<zone> and then even look healthy ("unchanged") from here.
+[[ $record != "$zone" && $record != *".$zone" ]] || die "record name must be the label only, without the zone"
 [[ $token =~ ^[A-Za-z0-9_-]+$ ]] || die "token has unexpected characters"
 
 # --- 1. current public address -----------------------------------------------

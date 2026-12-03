@@ -63,6 +63,7 @@ next successful run).
 | `API read failed: HTTP 404 …` (not `not_found`) or other status | Zone not in the token's project, or the API changed | Check zone and project in the Console; compare with Hetzner's API docs |
 | `API write failed: HTTP 403 …` | The token is read-only | Create a read+write token |
 | `API write failed: HTTP 4xx/5xx …` | The API refused the create or update, e.g. another record type (CNAME) exists under that name, or rate limiting | Look at the record in the Console |
+| `record name must be the label only, without the zone` | `dyndns_record` holds the full name; the API would create `<record>.<zone>.<zone>` | Put only the label into `secrets/dumont.yaml`; delete a wrongly created record in the Console |
 | `… has unexpected characters` | A sops value contains spaces, upper case or a trailing dot | Fix the value in `secrets/dumont.yaml` |
 
 ## Remove
