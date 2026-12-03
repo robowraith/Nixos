@@ -82,12 +82,16 @@ name, the DynDNS host name, the WAN address or the VPN port.
   at the journal shows runs 5 minutes apart.
   Result 2026-12-03: next run always within 5 minutes; runs at 23:30 and 23:35, about 5 minutes apart before
   that as well (plus the configured jitter).
-- [ ] 4.5 **(user)** Change the endpoint host in each VPN client to the DynDNS name, keeping the port. Verify from
+- [x] 4.5 **(user)** Change the endpoint host in each VPN client to the DynDNS name, keeping the port. Verify from
   mobile data that the tunnel connects and a LAN host answers.
-- [ ] 4.6 **(user)** Failure path, without touching the real record: run the deployed script once in a transient
+  Result 2026-12-04: the user changed the endpoint to the DynDNS name and reports that the VPN client works.
+- [x] 4.6 **(user)** Failure path, without touching the real record: run the deployed script once in a transient
   unit (`systemd-run` with `DynamicUser`) whose credentials are the real zone, an unused throwaway label as record
   name and an invalid token. Verify that the run exits non-zero, the journal shows the API's 401 without the token,
   the throwaway label still does not resolve, and the regular timer keeps running.
+  Result 2026-12-04: transient unit exited 1 with `API read failed: HTTP 401 unauthorized; record left untouched`,
+  no token in its journal. The throwaway label is NXDOMAIN at an authoritative name server, the real record still
+  matches the public address, the regular timer ran on schedule before and after.
 
 ## Workflow follow-up
 
