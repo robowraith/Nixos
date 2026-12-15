@@ -17,4 +17,16 @@
       '')
     ];
   };
+
+  # ============================================================================
+  # Hang recovery
+  # ============================================================================
+  # dumont froze hard on 2026-12-15 (no log lines, no ping, ARP incomplete) and
+  # stayed down until it was power-cycled by hand. The board has a hardware
+  # watchdog (wdat_wdt, max 10 min) that systemd only arms at shutdown by
+  # default. Feeding it at runtime reboots the box if the kernel or PID 1 stops
+  # responding; kernel.panic reboots it after a panic instead of halting.
+
+  systemd.settings.Manager.RuntimeWatchdogSec = "60s";
+  boot.kernel.sysctl."kernel.panic" = 10;
 }
